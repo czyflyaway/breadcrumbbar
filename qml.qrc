@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/qml">
+        <file>qml/BreadcrumbBar.qml</file>
+        <file>qml/FolderView.qml</file>
+    </qresource>
+</RCC>

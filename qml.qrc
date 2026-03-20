@@ -2,5 +2,6 @@
     <qresource prefix="/qml">
         <file>qml/BreadcrumbBar.qml</file>
         <file>qml/FolderView.qml</file>
+        <file>qml/Sidebar.qml</file>
     </qresource>
 </RCC>

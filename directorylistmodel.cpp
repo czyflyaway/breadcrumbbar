@@ -1,6 +1,7 @@
 #include "directorylistmodel.h"
 
 #include <QDir>
+#include <QStandardPaths>
 
 DirectoryListModel::DirectoryListModel(QObject *parent) : QAbstractListModel(parent) {}
 
@@ -48,9 +49,53 @@ void DirectoryListModel::setCurrentDir(const QString &dirPath) {
   reload();
 }
 
+void DirectoryListModel::refresh() { reload(); }
+
 void DirectoryListModel::reload() {
   beginResetModel();
   m_entries.clear();
+
+  // Special virtual root for "此电脑".
+  if (m_dirPath == QStringLiteral("__COMPUTER_ROOT__")) {
+    auto addDir = [&](const QString &name, const QString &path) {
+      if (name.isEmpty() || path.isEmpty()) {
+        return;
+      }
+      Entry e;
+      e.name = name;
+      e.path = path;
+      e.isDir = true;
+      m_entries.push_back(std::move(e));
+    };
+
+    // Drives (C:/, D:/, E:/...)
+    const auto drives = QDir::drives(); // QFileInfoList
+    for (const QFileInfo &driveInfo : drives) {
+      const QString driveRoot = driveInfo.absoluteFilePath();
+      QDir d(driveRoot);
+      if (!d.exists()) {
+        continue;
+      }
+
+      QString display = driveRoot;
+      if (display.endsWith('/') || display.endsWith('\\')) {
+        display.chop(1);
+      }
+      // display is like "C:"
+      if (display.size() >= 2 && display[1] == QLatin1Char(':')) {
+        addDir(QStringLiteral("\u78c1\u76d8(%1)").arg(display), display + QDir::separator());
+      }
+    }
+
+    // Place shortcuts
+    addDir(QStringLiteral("\u684c\u9762"),
+           QStandardPaths::writableLocation(QStandardPaths::DesktopLocation));
+    addDir(QStringLiteral("\u6587\u6863"),
+           QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation));
+
+    endResetModel();
+    return;
+  }
 
   QDir dir(m_dirPath);
   dir.setFilter(QDir::NoDotAndDotDot | QDir::AllEntries | QDir::Hidden | QDir::System);

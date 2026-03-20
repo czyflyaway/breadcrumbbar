@@ -23,6 +23,7 @@ public:
 private:
     Ui::Widget *ui;
     FolderNavigator *m_navigator = nullptr;
+    QQuickWidget *m_sidebar = nullptr;
     QQuickWidget *m_folderView = nullptr;
 };
 #endif // WIDGET_H

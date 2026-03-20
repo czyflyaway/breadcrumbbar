@@ -23,6 +23,7 @@ public:
 
   QString currentDir() const;
   void setCurrentDir(const QString &dirPath);
+  void refresh();
 
 private:
   struct Entry {

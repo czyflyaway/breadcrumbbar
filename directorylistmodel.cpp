@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QStandardPaths>
+#include <QDateTime>
 
 DirectoryListModel::DirectoryListModel(QObject *parent) : QAbstractListModel(parent) {}
 
@@ -25,6 +26,10 @@ QVariant DirectoryListModel::data(const QModelIndex &index, int role) const {
     return e.path;
   case IsDirRole:
     return e.isDir;
+  case LastModifiedRole:
+    return e.lastModifiedMs;
+  case SizeBytesRole:
+    return e.sizeBytes;
   default:
     return {};
   }
@@ -35,6 +40,8 @@ QHash<int, QByteArray> DirectoryListModel::roleNames() const {
       {NameRole, "name"},
       {PathRole, "path"},
       {IsDirRole, "isDir"},
+      {LastModifiedRole, "lastModified"},
+      {SizeBytesRole, "sizeBytes"},
   };
 }
 
@@ -108,6 +115,8 @@ void DirectoryListModel::reload() {
     e.name = fi.fileName();
     e.path = fi.absoluteFilePath();
     e.isDir = fi.isDir();
+    e.lastModifiedMs = fi.lastModified().toMSecsSinceEpoch();
+    e.sizeBytes = fi.size();
     m_entries.push_back(std::move(e));
   }
 

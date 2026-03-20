@@ -12,6 +12,8 @@ public:
     NameRole = Qt::UserRole + 1,
     PathRole,
     IsDirRole,
+    LastModifiedRole,
+    SizeBytesRole,
   };
   Q_ENUM(Roles)
 
@@ -30,6 +32,8 @@ private:
     QString name;
     QString path;
     bool isDir = false;
+    qint64 lastModifiedMs = 0; // epoch milliseconds
+    qint64 sizeBytes = 0;
   };
 
   void reload();

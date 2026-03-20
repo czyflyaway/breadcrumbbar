@@ -2,6 +2,7 @@
 #define WIDGET_H
 
 #include <QWidget>
+#include <QString>
 
 class FolderNavigator;
 class QQuickWidget;
@@ -25,5 +26,9 @@ private:
     FolderNavigator *m_navigator = nullptr;
     QQuickWidget *m_sidebar = nullptr;
     QQuickWidget *m_folderView = nullptr;
+
+private slots:
+    void onOpenRequested(const QString &path, const QString &name, const QString &type);
+    void onShareRequested(const QString &path, const QString &name, const QString &type);
 };
 #endif // WIDGET_H
